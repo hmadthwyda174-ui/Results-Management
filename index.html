@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة النتائج ولجنة الرأفة</title>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="container">
+            <h1>بوابة رصد الدرجات ولجنة الرأفة</h1>
+            <p>نظام إلكتروني لتقييم الطلاب وتطبيق قواعد الرأفة تلقائياً</p>
+        </div>
+    </header>
+
+    <main class="container dashboard">
+        
+        
+        <section class="stats-bar">
+            <div class="stat-box">
+                <span>إجمالي الطلاب</span>
+                <strong id="total-students">0</strong>
+            </div>
+            <div class="stat-box success">
+                <span>الناجحون</span>
+                <strong id="passed-students">0</strong>
+            </div>
+            <div class="stat-box danger">
+                <span>الراسبون</span>
+                <strong id="failed-students">0</strong>
+            </div>
+        </section>
+
+        
+        <section class="card form-section">
+            <div class="card-title">
+                <h2>تسجيل بيانات ودرجات الطالب</h2>
+            </div>
+            <form id="student-form">
+                <div class="input-group full-width">
+                    <label for="student-name">اسم الطالب بالكامل</label>
+                    <input type="text" id="student-name" placeholder="اكتب اسم الطالب ثلاثياً..." required>
+                </div>
+
+                <div class="grades-grid">
+                    <div class="input-group">
+                        <label for="sub1">المادة الأولى (من 100)</label>
+                        <input type="number" id="sub1" min="0" max="100" placeholder="0 - 100" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="sub2">المادة الثانية (من 100)</label>
+                        <input type="number" id="sub2" min="0" max="100" placeholder="0 - 100" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="sub3">المادة الثالثة (من 100)</label>
+                        <input type="number" id="sub3" min="0" max="100" placeholder="0 - 100" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="attendance">نسبة الحضور (%)</label>
+                        <input type="number" id="attendance" min="0" max="100" placeholder="0 - 100" required>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">حفظ بيانات الطالب</button>
+                    <button type="button" id="mercy-btn" class="btn btn-accent">تطبيق لجنة الرأفة وإصدار التقرير</button>
+                </div>
+            </form>
+        </section>
+
+        
+        <section class="card table-section">
+            <div class="card-title">
+                <h2>سجل الطلاب المسجلين</h2>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>المادة 1</th>
+                            <th>المادة 2</th>
+                            <th>المادة 3</th>
+                            <th>الحضور</th>
+                            <th>الحالة</th>
+                            <th>إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-list">
+                        <tr class="empty-row">
+                            <td colspan="7">لا يوجد طلاب مسجلون حالياً. ابدأ بإضافة طالب من الأعلى.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <section class="card report-section" id="report-card">
+            <div class="card-title report-header">
+                <h2>التقرير النهائي للجنة الرأفة</h2>
+            </div>
+            <div id="mercy-report-content" class="report-body">
+                <p class="placeholder-text">اضغط على زر <strong>"تطبيق لجنة الرأفة وإصدار التقرير"</strong> لمعالجة درجات الطلاب المستحقين للرأفة وعرض النتائج هنا.</p>
+            </div>
+        </section>
+
+    </main>
+
+    
+    <script src="main.js"></script>
+</body>
+</html>
