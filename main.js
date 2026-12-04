@@ -1,159 +1,139 @@
+class Student {
+  #name;
+  #grade1;
+  #grade2;
+  #grade3;
+  #attendance;
 
-let students = [];
+  constructor(name, grade1, grade2, grade3, attendance) {
+    this.name = name;
+    this.grade1 = grade1;
+    this.grade2 = grade2;
+    this.grade3 = grade3;
+    this.attendance = attendance;
+  }
 
-const studentForm = document.getElementById('student-form');
-const studentsList = document.getElementById('students-list');
-const mercyBtn = document.getElementById('mercy-btn');
-const mercyReportContent = document.getElementById('mercy-report-content');
-
-
-const totalEl = document.getElementById('total-students');
-const passedEl = document.getElementById('passed-students');
-const failedEl = document.getElementById('failed-students');
-
-
-studentForm.addEventListener('submit', function(e) {
-    e.preventDefault();
-
-    const name = document.getElementById('student-name').value.trim();
-    const sub1 = Number(document.getElementById('sub1').value);
-    const sub2 = Number(document.getElementById('sub2').value);
-    const sub3 = Number(document.getElementById('sub3').value);
-    const attendance = Number(document.getElementById('attendance').value);
-
-    
-    if (!name) {
-        alert('يرجى إدخال اسم الطالب.');
-        return;
+  #checkNumber(value, label) {
+    if (value === "" || value === null || value === undefined) {
+      throw new Error(`حقل ${label} فارغ، من فضلك أدخل قيمة`);
     }
-
-    const newStudent = {
-        id: Date.now(),
-        name,
-        sub1,
-        sub2,
-        sub3,
-        attendance,
-        mercyApplied: false
-    };
-
-    students.push(newStudent);
-    studentForm.reset();
-    renderTable();
-});
-
-
-function getStudentStatus(student) {
-    const isPassed = student.sub1 >= 50 && student.sub2 >= 50 && student.sub3 >= 50;
-    if (student.mercyApplied && isPassed) {
-        return { text: 'ناجح بالرأفة', class: 'badge-mercy', passed: true };
+    const num = Number(value);
+    if (isNaN(num)) {
+      throw new Error(`${label} يجب أن يكون رقماً`);
     }
-    if (isPassed) {
-        return { text: 'ناجح', class: 'badge-pass', passed: true };
+    if (num < 0 || num > 100) {
+      throw new Error(`${label} يجب أن تكون بين 0 و 100`);
     }
-    return { text: 'راسب', class: 'badge-fail', passed: false };
+    return num;
+  }
+
+  get name() { return this.#name; }
+  set name(value) {
+    if (typeof value !== "string" || value.trim() === "") {
+      throw new Error("من فضلك أدخل اسم الطالب");
+    }
+    this.#name = value.trim();
+  }
+
+  get grade1() { return this.#grade1; }
+  set grade1(value) { this.#grade1 = this.#checkNumber(value, "درجة المادة الأولى"); }
+
+  get grade2() { return this.#grade2; }
+  set grade2(value) { this.#grade2 = this.#checkNumber(value, "درجة المادة الثانية"); }
+
+  get grade3() { return this.#grade3; }
+  set grade3(value) { this.#grade3 = this.#checkNumber(value, "درجة المادة الثالثة"); }
+
+  get attendance() { return this.#attendance; }
+  set attendance(value) { this.#attendance = this.#checkNumber(value, "نسبة الحضور"); }
+
+  getAverage() {
+    return (this.#grade1 + this.#grade2 + this.#grade3) / 3;
+  }
 }
 
+const studentsList = [];
 
-function renderTable() {
-    studentsList.innerHTML = '';
+const nameInput = document.getElementById("studentName");
+const grade1Input = document.getElementById("grade1");
+const grade2Input = document.getElementById("grade2");
+const grade3Input = document.getElementById("grade3");
+const attendanceInput = document.getElementById("attendance");
 
-    if (students.length === 0) {
-        studentsList.innerHTML = 
-            <tr class="empty-row">
-                <td colspan="7">لا يوجد طلاب مسجلون حالياً. ابدأ بإضافة طالب من الأعلى.</td>
-            </tr>;
-        updateStats(0, 0, 0);
-        return;
-    }
+const addBtn = document.getElementById("addBtn");
+const mercyBtn = document.getElementById("mercyBtn");
 
-    let passedCount = 0;
-    let failedCount = 0;
+const errorBox = document.getElementById("errorBox");
+const studentsBox = document.getElementById("studentsBox");
+const reportBox = document.getElementById("reportBox");
 
-    students.forEach(student => {
-        const status = getStudentStatus(student);
-        if (status.passed) passedCount++;
-        else failedCount++;
+addBtn.onclick = function () {
+  errorBox.innerHTML = "";
 
-        const row = document.createElement('tr');
-        row.innerHTML = 
-            <td><strong>${student.name}</strong></td>
-            <td style="color: ${student.sub1 < 50 ? 'red' : 'inherit'}">${student.sub1}</td>
-            <td style="color: ${student.sub2 < 50 ? 'red' : 'inherit'}">${student.sub2}</td>
-            <td style="color: ${student.sub3 < 50 ? 'red' : 'inherit'}">${student.sub3}</td>
-            <td>${student.attendance}%</td>
-            <td><span class="badge ${status.class}">${status.text}</span></td>
-            <td><button class="delete-btn" onclick="deleteStudent(${student.id})">حذف</button></td>
-        ;
-        studentsList.appendChild(row);
-    });
+  try {
+    const student = new Student(
+      nameInput.value,
+      grade1Input.value,
+      grade2Input.value,
+      grade3Input.value,
+      attendanceInput.value
+    );
 
-    updateStats(students.length, passedCount, failedCount);
+    studentsList.push(student);
+    showStudents();
+
+    nameInput.value = "";
+    grade1Input.value = "";
+    grade2Input.value = "";
+    grade3Input.value = "";
+    attendanceInput.value = "";
+  } catch (error) {
+    errorBox.innerHTML = error.message;
+  }
+};
+
+function showStudents() {
+  let html = "<ul>";
+  studentsList.forEach(function (s) {
+    html += `<li>${s.name} - المتوسط: ${s.getAverage().toFixed(1)}</li>`;
+  });
+  html += "</ul>";
+  studentsBox.innerHTML = html;
 }
 
+mercyBtn.onclick = function () {
+  const strugglingStudents = studentsList.filter(function (s) {
+    const avg = s.getAverage();
+    return avg >= 40 && avg <= 49;
+  });
 
-function updateStats(total, passed, failed) {
-    totalEl.textContent = total;
-    passedEl.textContent = passed;
-    failedEl.textContent = failed;
-}
-function deleteStudent(id) {
-    students = students.filter(s => s.id !== id);
-    renderTable();
-}
+  const newAverages = strugglingStudents.map(function (s) {
+    return s.getAverage() + 5;
+  });
 
+  let generalAverage = 0;
+  if (newAverages.length > 0) {
+    const total = newAverages.reduce(function (sum, avg) {
+      return sum + avg;
+    }, 0);
+    generalAverage = total / newAverages.length;
+  }
 
-mercyBtn.addEventListener('click', function() {
-    if (students.length === 0) {
-        mercyReportContent.innerHTML = <p class="placeholder-text" style="color: #dc2626;">لا يوجد طلاب لتطبيق لجنة الرأفة عليهم!</p>;
-        return;
-    }
+  if (strugglingStudents.length === 0) {
+    reportBox.innerHTML = `<p class="mb-0">لا يوجد طلاب متعثرون حالياً، لم تُطبَّق الرأفة على أحد.</p>`;
+    return;
+  }
 
-    let reportHTML = '';
-    let beneficiariesCount = 0;
+  const names = strugglingStudents.map(function (s, i) {
+    return `<li>${s.name} (بعد الرأفة: ${newAverages[i].toFixed(1)})</li>`;
+  }).join("");
 
-    students.forEach(student => {
-        const status = getStudentStatus(student);
-    
-
-        if (!status.passed) {
-            
-            const canPassSub1 = student.sub1 >= 50 || (student.sub1 >= 45 && student.sub1 < 50);
-            const canPassSub2 = student.sub2 >= 50 || (student.sub2 >= 45 && student.sub2 < 50);
-            const canPassSub3 = student.sub3 >= 50 || (student.sub3 >= 45 && student.sub3 < 50);
-
-            if (student.attendance >= 75 && canPassSub1 && canPassSub2 && canPassSub3) {
-                let addedMarks = 0;
-                if (student.sub1 < 50) { addedMarks += (50 - student.sub1); student.sub1 = 50; }
-                if (student.sub2 < 50) { addedMarks += (50 - student.sub2); student.sub2 = 50; }
-                if (student.sub3 < 50) { addedMarks += (50 - student.sub3); student.sub3 = 50; }
-
-                student.mercyApplied = true;
-                beneficiariesCount++;
-
-                reportHTML += 
-                    <div class="report-item">
-                        <strong>✅ تم قبول رأفة الطالب: ${student.name}</strong><br>
-                        تم منحه <strong>${addedMarks}</strong> درجات رأفة لتصبح حالته (ناجح بالرأفة) نظراً لانتظام حضوره (${student.attendance}%).
-                    </div>;
-            } else {
-                let reason = student.attendance < 75 
-                    ? نسبة الحضور (${student.attendance}%) أقل من الحد الأدنى المطلوب (75%). 
-                    : الدرجات الراسبة أقل من 45 وتحتاج أكثر من درجات الرأفة المسموحة.;
-                
-                reportHTML += 
-                    <div class="report-item ineligible">
-                        <strong>❌ لم تنطبق الشروط على الطالب: ${student.name}</strong><br>
-                        السبب: ${reason}
-                    </div>;
-            }
-        }
-    });
-
-    if (reportHTML === '') {
-        reportHTML = <p class="placeholder-text" style="color: #16a34a;">جميع الطلاب المسجلين ناجحون بالفعل ولا يحتاجون إلى درجات رأفة.</p>;
-    }
-
-    mercyReportContent.innerHTML = reportHTML;
-    renderTable(); 
-});
+  reportBox.innerHTML = `
+    <div class="report-item">
+      <p><strong>عدد الطلاب المتعثرين:</strong> ${strugglingStudents.length}</p>
+      <p class="mb-1"><strong>أسماؤهم:</strong></p>
+      <ul>${names}</ul>
+      <p class="mb-0"><strong>المتوسط العام بعد الرأفة:</strong> ${generalAverage.toFixed(1)}</p>
+    </div>
+  `;
+};
